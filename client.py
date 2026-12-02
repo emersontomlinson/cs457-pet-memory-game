@@ -97,13 +97,21 @@ def listen_for_messages(client_socket, alias, client_state, state_lock, done):
 
                     print("\nGame started")
 
-                elif message_type == "STATE_UPDATE":
+                elif message_type in ("STATE_UPDATE", "STATE_RESUME"):
+                    if message_type == "STATE_RESUME":
+                        with state_lock:
+                            client_state["player_id"] = payload["player_id"]
+
+                        print("\nConnection restored")
+
                     display_board(payload["board"])
                     print(f"Scores: {payload['scores']}")
                     print(payload["message"])
 
                     with state_lock:
-                        if payload["message"] == "Cards revealed.":
+                        if payload.get("game_paused", False):
+                            client_state["my_turn"] = False
+                        elif payload["message"] == "Cards revealed.":
                             client_state["my_turn"] = False
                         else:
                             client_state["my_turn"] = (
@@ -112,8 +120,16 @@ def listen_for_messages(client_socket, alias, client_state, state_lock, done):
                             )
 
                         my_turn = client_state["my_turn"]
+                        game_paused = payload.get(
+                            "game_paused",
+                            False,
+                        )
 
-                    if my_turn:
+                    if game_paused:
+                        print(
+                            "Game is paused while a player reconnects"
+                        )
+                    elif my_turn:
                         print("Your turn")
                     else:
                         print("Waiting for the other player")
@@ -241,6 +257,10 @@ def main():
                 with state_lock:
                     client_state["my_turn"] = False
 
+    except KeyboardInterrupt:
+        print("\nClient stopped")
+        return 0
+
     except OSError as error:
         print(f"[ERROR] Could not connect to the server: {error}")
         return 1
@@ -250,4 +270,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-    
