@@ -61,24 +61,32 @@ The server log confirms it preserved the state and recognized the returning play
 
 ### Threads vs. Selectors
 
-The server uses one thread for each client. Because there can only be two players, threading is simple and lets both clients wait for messages at the same time.
+Because the server uses one worker thread for each connected client, it was a good fit for this game since it supports only two players. Each client can wait for messages without blocking the other client or the server’s main accept loop.
 
-Locks protect the board, scores, turn, and player sessions. `selectors` could use fewer threads in a larger server, but would make shared game state and reconnection more complex.
+Threads have some overhead and require locks because both worker threads can access the same game state. `selectors` could handle more connections with fewer threads, but would make the game state, reconnect sessions, and message handling more complex. For this small two-player game, threads are easier to understand and maintain.
+
+### Locks and State Isolation
+
+`STATE_LOCK` protects the board, scores, active turn, game status, and player sessions. `BROADCAST_LOCK` prevents two game updates from broadcasting at the same time. Each client also has a `send_lock` so messages are not mixed together on one socket.
+
+The server only holds `STATE_LOCK` while checking or changing shared game state. For a non-matching move, it sends the revealed cards, waits two seconds outside the lock, then locks the state again to hide the cards and switch turns. This avoids blocking the other client while the cards are displayed.
 
 ### Libraries
 
-| Library | Use |
+| Library | Why it is used |
 | --- | --- |
-| `socket` | TCP client and server connections |
-| `threading` | One server thread per client and locks |
-| `argparse` | Command-line host and port options |
-| `json` | Protocol message encoding |
-| `sys` | Client exit status |
-| `time` | Timestamps and reconnect timing |
-| `random` | Card shuffling |
+| `socket` | Creates TCP connections between clients and the server |
+| `threading` | Runs one worker thread per client and provides locks |
+| `argparse` | Reads and validates command-line host and port options |
+| `json` | Encodes and decodes structured protocol messages |
+| `sys` | Returns clear client exit status codes |
+| `time` | Adds timestamps and manages the reconnect grace period |
+| `random` | Shuffles the memory cards at game start |
 
-### Retrospective
+### Roadblocks and Improvements
 
-**What went well:** The server-controlled game state kept both clients synchronized easily and the reconnect feature preserved the game after a dropped client connection.
+The main challenge was changing disconnect behavior from an immediate forfeit to stateful reconnection. The server now keeps the player alias, board, scores, and active turn for 60 seconds. A player reconnects by entering the same name, and the server sends `STATE_RESUME`.
 
-**What could improve:** This is a fairly simple game, a larger game could use session tokens instead of player usernames and build into something more complex. 
+The impaired link also caused real retransmissions and duplicate ACKs during gameplay. This showed why the game server needs to preserve state instead of ending the game immediately when a connection drops.
+
+A future version could use a secure session token instead of a player name and use an event-driven design if it needed to support more than two players.
