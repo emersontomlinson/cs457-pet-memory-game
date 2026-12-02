@@ -23,6 +23,7 @@ tcp.analysis.retransmission
 ```
 
 ![Retransmissions](sprint_5_retransmissions.png)
+Frames 80, 97, and 133 are TCP retransmissions of game traffic from the server. These repeated packets show TCP resending updates after packets were lost on the impaired link.
 
 Duplicate ACKs caused by missing or out-of-order packets:
 
@@ -31,6 +32,7 @@ tcp.analysis.duplicate_ack
 ```
 
 ![Duplicate ACKs](sprint_5_duplicate_acks.png)
+Frame 18 is a duplicate ACK with SACK information. It shows the receiving client reporting a gap in the TCP data it received.
 
 Acknowledgments delayed more than 100 ms:
 
@@ -39,6 +41,7 @@ tcp.analysis.ack_rtt > 0.1
 ```
 
 ![Delay](sprint_5_delay.png)
+Frames 14 through 18 show a delayed acknowledgment while the impaired link was active. The delay is consistent with the configured 150 ms latency, 20 ms jitter, and packet loss.
 
 ### Disconnect and Reconnect
 
