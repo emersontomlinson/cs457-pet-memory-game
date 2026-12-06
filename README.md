@@ -79,6 +79,6 @@ No output means the files compiled successfully.
 | `protocol.py` | JSON message framing and validation |
 | `docs/` | Sprint documentation, reports, screenshots, and packet captures |
 | `sprint_0_sow.md` | Project statement of work |
-| `docs/sprint_1_protocol.md` | Final protocol specification |
-| `docs/sprint_1_fsm.md` | Final finite-state-machine specification |
-| `sprint_2_concurrency.md` | Final concurrency design |
+| `docs/sprint_1/sprint_1_protocol.md` | Final protocol specification |
+| `docs/sprint_1/sprint_1_fsm.md` | Final finite-state-machine specification |
+| `docs/sprint_2/sprint_2_concurrency.md` | Final concurrency design |
