@@ -53,6 +53,10 @@ Client 1 reconnected with the same username as it started with and the server re
 
 ![State resume](sprint_5_state_resume.png)
 
+The restored game kept Player 1's score and the matched Burger pair after reconnection.
+
+![Preserved game state](sprint_5_reconnect_preserved_state.png)
+
 The server log confirms it preserved the state and recognized the returning player.
 
 ![Server log](sprint_5_server_reconnect.png)
